@@ -38,7 +38,7 @@
 > - **验证**：两端单测各 17/17；两端运行时自测全部 PASS（改包后 Mixin 与事件钩子均正常）；NeoForge 侧以新构建的 jar 在独立游戏目录完成生产环境端到端验证（`armorrestore (jar(mods/[NeoForge] armorrestore-0.1.0-26.3.jar))` 加载成功，全部断言 PASS）。
 >
 > **变更记录（2026-12-12）：NeoForge 侧升级到 Minecraft 26.4 + NeoForge 26.4.0.21-beta。**
-> - **范围**：只有 `mod/`（NeoForge）迁移。`mod-fabric/` **仍停在 26.3 / Fabric API 0.161.0+26.3**，尚未迁移。两端因此暂时对应不同 MC 版本，发布时必须分别标注。
+> - **范围**：只有 `mod/`（NeoForge）迁移。`mod-fabric/` 同日随后迁移，见下一条记录。
 > - **版本号**：`mod_version` 保持 **`0.1.0`**。Mod 行为没有任何变化，变的只是支持的 MC 版本；沿用既有 `<mod_version>-<mc>` 约定即可区分（`0.1.0-26.3` / `0.1.0-26.4`），避免为一次纯兼容性升级制造语义上的新版本。
 > - **依赖**：`minecraft_version=26.4`、`neoforge_version=26.4.0.21-beta`（neoform `26.4-1`）。
 > - **MDG 保持 2.0.148**：它已能解析并构建 26.4。最新发布为 2.0.150，但无升级必要。
@@ -47,6 +47,17 @@
 >   2. **Brigadier 原始数值参数类型不再被接受**：`FloatArgumentType` / `IntegerArgumentType` 会在 `Commands.createVanilla` → `SuggestionBox.fromFullTree` → `SerializableArgument.castOrThrow` 处抛 `UnsupportedOperationException: Invalid argument type`。NeoForge 把 `RegisterCommandsEvent` 提前到建议/解析盒构建之前，因此 Mod 命令一用原始类型就会导致服务器启动失败。改用新的 `net.minecraft.commands.arguments.FloatArgument` / `IntegerArgument`（工厂方法与取值方法签名一致）。
 >   3. **命令权限谓词必须是 `PermissionProviderCheck`**：`.requires(src -> src.permissions().hasPermission(...))` 会抛 `UnsupportedOperationException: Unsupported predicate ... use PermissionProviderCheck instead`。改用 26.4 原版写法 `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`（等价于原来的 `Permissions.COMMANDS_GAMEMASTER`）。
 > - **验证**：`./gradlew build` 无警告；单测 17/17；`runServer -Pselftest` 五条断言全 PASS（含摔落 bypass 回归与 tooltip 过滤）。产物 `armorrestore-neoforge-0.1.0-26.4.jar`，元数据 `versionRange="[26.4,)"` / `"[26.4]"`。
+>
+> **变更记录（2026-12-12）：Fabric 侧同步升级到 Minecraft 26.4。**
+> - **依赖**：`minecraft_version=26.4`、`loader_version=0.20.1`、`fabric_api_version=0.169.3+26.4`。
+> - **Gradle 9.7.1 → 9.9.4**：Fabric Loom 1.20.1 要求 Gradle ≥ 9.9.0，Loom 1.19.7 要求 ≥ 9.8.0，9.7.1 全都不满足。注意 `./gradlew wrapper --gradle-version 9.9.4` **在旧 Gradle 上会被 Loom 1.20.1 的版本检查在配置阶段直接拦下**，所以必须先手工改 `gradle/wrapper/gradle-wrapper.properties` 的 `distributionUrl`，让下一次运行拉下新 Gradle，之后再执行 `wrapper` 任务重新生成 wrapper jar。
+> - **Loom 1.18.2 → 1.20.1**：旧 Loom 解析 26.4 时在配置阶段抛 `NumberFormatException: For input string: "3-mojang"`（LWJGL `3.4.3-mojang` 版本串解析失败），不是网络问题。
+> - **代码变更 2 处**，与 NeoForge 侧同源：
+>   1. `LivingEntityArmorMixin#applyBreach` 的 `Mth.clamp` → `Math.clamp`（同 NeoForge，`Mth.clamp` 在 26.4 已移除）。
+>   2. `DamageCheckCommand` 的命令参数与权限谓词改造，与 NeoForge 完全相同的两组 API 变更。Fabric 侧报错措辞不同（`CommandBoxAccessor.fabric$convertNodePermissionCheck` 提示 "use vanilla's PermissionProviderCheck or fabric's PermissionPredicates instead"），但修复方式一致：`FloatArgument` / `IntegerArgument` + `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`。
+> - **Mixin 注入点未变**：`LivingEntity#getDamageAfterArmorAbsorb` 在 26.4 仍存在且签名不变，`@Inject(at = HEAD, cancellable = true)` 继续有效，无需改动。运行时自测已证实。
+> - **验证**：`./gradlew build` 成功；单测 17/17；`runServer -Pselftest` 五条断言全 PASS（armor 0/10/20、摔落 bypass、tooltip 过滤）。产物 `armorrestore-fabric-0.1.0-26.4.jar`，`fabric.mod.json` 中 `fabricloader >=0.20.1`、`fabric-api >=0.169.3+26.4`、`minecraft ~26.4`。
+> - **踩坑记录**：发布目录的 `run/` 是全新目录，首次 `runServer` 因缺 `eula.txt` 直接退出、不打自测。需先写入 `run/eula.txt`（`eula=true`）才能跑自测。
 
 ---
 

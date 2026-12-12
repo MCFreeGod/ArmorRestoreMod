@@ -2,16 +2,16 @@ package com.mcfreegod.armorrestore.combat;
 
 import com.mcfreegod.armorrestore.config.ArmorRestoreConfig;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.FloatArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -32,10 +32,10 @@ public final class DamageCheckCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("armorrestore")
-                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("check")
-                        .then(Commands.argument("damage", FloatArgumentType.floatArg(0.0f))
-                                .then(Commands.argument("armor", IntegerArgumentType.integer(0))
+                        .then(Commands.argument("damage", FloatArgument.floatArg(0.0f))
+                                .then(Commands.argument("armor", IntegerArgument.integer(0))
                                         .executes(ctx -> runCheck(ctx, ctx.getSource().getEntity()))
                                         .then(Commands.argument("target", EntityArgument.entity())
                                                 .executes(ctx -> runCheck(ctx, EntityArgument.getEntity(ctx, "target"))))))));
@@ -54,8 +54,8 @@ public final class DamageCheckCommand {
             return 0;
         }
 
-        float damage = FloatArgumentType.getFloat(ctx, "damage");
-        int armor = IntegerArgumentType.getInteger(ctx, "armor");
+        float damage = FloatArgument.getFloat(ctx, "damage");
+        int armor = IntegerArgument.getInteger(ctx, "armor");
         ArmorRestoreConfig config = ArmorRestoreConfig.get();
 
         AttributeInstance armorAttribute = target.getAttribute(Attributes.ARMOR);
