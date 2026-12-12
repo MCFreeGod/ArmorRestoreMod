@@ -3,7 +3,6 @@ package com.mcfreegod.armorrestore.combat;
 import com.mcfreegod.armorrestore.config.ArmorRestoreConfig;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -75,7 +74,7 @@ public final class OldArmorReductionHandler {
     private static float applyBreach(LivingEntity entity, DamageSource source, float armorFraction) {
         ItemStack weapon = source.getWeaponItem();
         if (weapon != null && entity.level() instanceof ServerLevel serverLevel) {
-            return Mth.clamp(
+            return Math.clamp(
                     EnchantmentHelper.modifyArmorEffectiveness(serverLevel, weapon, entity, source, armorFraction),
                     0.0f, 1.0f);
         }

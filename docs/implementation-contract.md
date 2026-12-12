@@ -36,6 +36,17 @@
 >   - 生成脚本见 [`tools/make_icon.py`](../tools/make_icon.py)（`python tools/make_icon.py`，需要 Pillow）。
 > - **图标声明方式**：NeoForge 侧用 **`iconFile="icon.png"`**，不能用 `logoFile`——后者在 26.x 已弃用，`LogoFileWarningsHandler` 会在开发环境弹出警告（源码注释明确要求改为 `bannerFile`/`iconFile`，方形图标用 `iconFile`）。Fabric 侧用 `fabric.mod.json` 的 `"icon": "icon.png"`。
 > - **验证**：两端单测各 17/17；两端运行时自测全部 PASS（改包后 Mixin 与事件钩子均正常）；NeoForge 侧以新构建的 jar 在独立游戏目录完成生产环境端到端验证（`armorrestore (jar(mods/[NeoForge] armorrestore-0.1.0-26.3.jar))` 加载成功，全部断言 PASS）。
+>
+> **变更记录（2026-12-12）：NeoForge 侧升级到 Minecraft 26.4 + NeoForge 26.4.0.21-beta。**
+> - **范围**：只有 `mod/`（NeoForge）迁移。`mod-fabric/` **仍停在 26.3 / Fabric API 0.161.0+26.3**，尚未迁移。两端因此暂时对应不同 MC 版本，发布时必须分别标注。
+> - **版本号**：`mod_version` 保持 **`0.1.0`**。Mod 行为没有任何变化，变的只是支持的 MC 版本；沿用既有 `<mod_version>-<mc>` 约定即可区分（`0.1.0-26.3` / `0.1.0-26.4`），避免为一次纯兼容性升级制造语义上的新版本。
+> - **依赖**：`minecraft_version=26.4`、`neoforge_version=26.4.0.21-beta`（neoform `26.4-1`）。
+> - **MDG 保持 2.0.148**：它已能解析并构建 26.4。最新发布为 2.0.150，但无升级必要。
+> - **26.4 API 变更（3 处，均为编译/启动期强制，不改变可观测行为）**：
+>   1. `Mth.clamp(float,float,float)` 已移除 → 改用 `Math.clamp(...)`（26.4 原版 `CombatRules` 自身也这么写），并删除 `net.minecraft.util.Mth` 导入。
+>   2. **Brigadier 原始数值参数类型不再被接受**：`FloatArgumentType` / `IntegerArgumentType` 会在 `Commands.createVanilla` → `SuggestionBox.fromFullTree` → `SerializableArgument.castOrThrow` 处抛 `UnsupportedOperationException: Invalid argument type`。NeoForge 把 `RegisterCommandsEvent` 提前到建议/解析盒构建之前，因此 Mod 命令一用原始类型就会导致服务器启动失败。改用新的 `net.minecraft.commands.arguments.FloatArgument` / `IntegerArgument`（工厂方法与取值方法签名一致）。
+>   3. **命令权限谓词必须是 `PermissionProviderCheck`**：`.requires(src -> src.permissions().hasPermission(...))` 会抛 `UnsupportedOperationException: Unsupported predicate ... use PermissionProviderCheck instead`。改用 26.4 原版写法 `Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)`（等价于原来的 `Permissions.COMMANDS_GAMEMASTER`）。
+> - **验证**：`./gradlew build` 无警告；单测 17/17；`runServer -Pselftest` 五条断言全 PASS（含摔落 bypass 回归与 tooltip 过滤）。产物 `armorrestore-neoforge-0.1.0-26.4.jar`，元数据 `versionRange="[26.4,)"` / `"[26.4]"`。
 
 ---
 
