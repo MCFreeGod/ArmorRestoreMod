@@ -61,10 +61,15 @@
 >
 > **变更记录（2026-12-21）：NeoForge 侧升级到 Minecraft 26.4.1 + NeoForge 26.4.1.4-beta。**
 > - **注意**：`26.4.1.4-beta` 对应的是 **Minecraft 26.4.1**（neoform `26.4.1-1`），不是 26.4。版本号里的 `.1` 是游戏补丁版本。
-> - **范围**：只动 `mod/`（NeoForge）。`mod-fabric/` 仍在 26.4 / Fabric API 0.169.3+26.4，未跟进 26.4.1。
+> - **范围**：只动 `mod/`（NeoForge）。`mod-fabric/` 同日随后迁移，见下一条记录。
 > - **依赖**：`minecraft_version=26.4.1`、`neoforge_version=26.4.1.4-beta`。MDG 保持 2.0.148。
 > - **代码零改动**：26.4.1 是补丁版本，26.4 的全部 API 变更（`Mth.clamp` 移除、命令参数与权限谓词改造）在 26.4.1 上无需再动，构建直接通过。
 > - **验证**：`./gradlew build` 成功；单测 17/17；`runServer -Pselftest` 五条断言全 PASS。产物 `armorrestore-neoforge-0.1.0-26.4.1.jar`，元数据 `versionRange="[26.4.1,)"` / `"[26.4.1]"`。
+>
+> **变更记录（2026-12-21）：Fabric 侧同步升级到 Minecraft 26.4.1。**
+> - **依赖**：`minecraft_version=26.4.1`、`loader_version=0.20.1`（已是当时最新，未变）、`fabric_api_version=0.170.0+26.4.1`。
+> - **代码零改动**：与 NeoForge 侧一样，26.4.1 是补丁版本，`LivingEntityArmorMixin` 的注入点与 26.4 API 适配全部继续有效，构建直接通过。
+> - **验证**：`./gradlew build` 成功；单测 17/17；`runServer -Pselftest` 五条断言全 PASS。产物 `armorrestore-fabric-0.1.0-26.4.1.jar`，`fabric.mod.json` 中 `fabricloader >=0.20.1`、`fabric-api >=0.170.0+26.4.1`、`minecraft ~26.4.1`。
 
 ---
 
