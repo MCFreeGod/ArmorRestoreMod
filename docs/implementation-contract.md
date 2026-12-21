@@ -58,6 +58,13 @@
 > - **Mixin 注入点未变**：`LivingEntity#getDamageAfterArmorAbsorb` 在 26.4 仍存在且签名不变，`@Inject(at = HEAD, cancellable = true)` 继续有效，无需改动。运行时自测已证实。
 > - **验证**：`./gradlew build` 成功；单测 17/17；`runServer -Pselftest` 五条断言全 PASS（armor 0/10/20、摔落 bypass、tooltip 过滤）。产物 `armorrestore-fabric-0.1.0-26.4.jar`，`fabric.mod.json` 中 `fabricloader >=0.20.1`、`fabric-api >=0.169.3+26.4`、`minecraft ~26.4`。
 > - **踩坑记录**：发布目录的 `run/` 是全新目录，首次 `runServer` 因缺 `eula.txt` 直接退出、不打自测。需先写入 `run/eula.txt`（`eula=true`）才能跑自测。
+>
+> **变更记录（2026-12-21）：NeoForge 侧升级到 Minecraft 26.4.1 + NeoForge 26.4.1.4-beta。**
+> - **注意**：`26.4.1.4-beta` 对应的是 **Minecraft 26.4.1**（neoform `26.4.1-1`），不是 26.4。版本号里的 `.1` 是游戏补丁版本。
+> - **范围**：只动 `mod/`（NeoForge）。`mod-fabric/` 仍在 26.4 / Fabric API 0.169.3+26.4，未跟进 26.4.1。
+> - **依赖**：`minecraft_version=26.4.1`、`neoforge_version=26.4.1.4-beta`。MDG 保持 2.0.148。
+> - **代码零改动**：26.4.1 是补丁版本，26.4 的全部 API 变更（`Mth.clamp` 移除、命令参数与权限谓词改造）在 26.4.1 上无需再动，构建直接通过。
+> - **验证**：`./gradlew build` 成功；单测 17/17；`runServer -Pselftest` 五条断言全 PASS。产物 `armorrestore-neoforge-0.1.0-26.4.1.jar`，元数据 `versionRange="[26.4.1,)"` / `"[26.4.1]"`。
 
 ---
 
